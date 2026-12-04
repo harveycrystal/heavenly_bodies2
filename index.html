@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>國中地科 第七章《運動中的天體》｜3D 互動式教學網站</title>
+  <style>
+    :root {
+      --bg: #040711;
+      --card-bg: rgba(13, 22, 46, 0.78);
+      --border: rgba(96, 165, 250, 0.28);
+      --cyan: #38bdf8;
+      --gold: #fbbf24;
+      --emerald: #34d399;
+      --purple: #c084fc;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft JhengHei", "PingFang TC", "Heiti TC", "Noto Sans TC", sans-serif;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #star-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 36px 22px 44px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(6, 78, 59, 0.45);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: var(--emerald);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #ffffff 0%, #93c5fd 50%, #fde047 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      font-size: 15.5px;
+      color: #cbd5e1;
+      max-width: 720px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      margin-bottom: 28px;
+    }
+
+    .unit-card {
+      text-decoration: none;
+      color: inherit;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .unit-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: var(--card-accent, var(--cyan));
+    }
+
+    .unit-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--card-accent, var(--cyan));
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(56, 189, 248, 0.22);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .unit-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .page-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.85);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .unit-card h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .unit-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .topic-list {
+      list-style: none;
+      display: grid;
+      gap: 7px;
+      margin-bottom: 20px;
+      flex: 1;
+    }
+
+    .topic-list li {
+      font-size: 13px;
+      color: #e2e8f0;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      line-height: 1.45;
+    }
+
+    .enter-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(99, 102, 241, 0.28));
+      border: 1px solid var(--card-accent, var(--cyan));
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 800;
+      text-align: center;
+      transition: background 0.2s;
+    }
+
+    .unit-card:hover .enter-btn {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.52), rgba(99, 102, 241, 0.52));
+    }
+
+    .guide-bar {
+      background: rgba(11, 18, 36, 0.82);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .guide-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 12px;
+      margin-right: 4px;
+    }
+
+    @media (max-width: 960px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="star-bg"></canvas>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="hero-badge">🛰️ 100% 離線教室版 ｜ 免網路雙擊即用 ｜ 內建電子白板教學工具列</div>
+      <h1>國中自然地科・第七章《運動中的天體》</h1>
+      <p>透過全互動 3D 天文模擬與講義對照實驗，一次掌握宇宙尺度、地球自轉與公轉四季、天球太陽竿影、月相盈虧、日月食光錐與潮汐漲落原理。</p>
+    </header>
+
+    <section class="cards-grid">
+      <!-- 7-1 -->
+      <a class="unit-card" href="7-1_我們的宇宙_3D互動教學.html" style="--card-accent:#38bdf8;">
+        <div class="card-top">
+          <div class="unit-icon">🪐</div>
+          <span class="page-tag">講義 p.23 – 26</span>
+        </div>
+        <h2>7-1 我們的宇宙</h2>
+        <p class="unit-desc">從大霹靂到銀河系與太陽系家族，親眼揭開 3D 北斗七星距離投影與星等亮度秘密。</p>
+        <ul class="topic-list">
+          <li>💥 大霹靂演化時間軸 ＆ 宇宙四層結構縮放</li>
+          <li>🌀 銀河系俯視／側視雙視角（10萬／3萬光年）</li>
+          <li>☀️ 太陽系八大行星、類地／類木與 24:00 午夜驗證</li>
+          <li>✨ 光速傳播模擬 ＆ 3D 北斗七星投影＋十萬年演變</li>
+          <li>🌡️ 恆星表面溫度顏色 ＆ 視星等 vs 32.6光年絕對星等</li>
+        </ul>
+        <div class="enter-btn">進入 7-1 3D 互動教室 →</div>
+      </a>
+
+      <!-- 7-2 -->
+      <a class="unit-card" href="7-2_轉動的地球_3D互動教學.html" style="--card-accent:#34d399;">
+        <div class="card-top">
+          <div class="unit-icon">🌍</div>
+          <span class="page-tag">講義 p.27 – 30</span>
+        </div>
+        <h2>7-2 轉動的地球</h2>
+        <p class="unit-desc">結合自訂晨昏線地球、星跡曝光儀與 3D 天球竿影，徹底突破基測與會考空間幾何考題。</p>
+        <ul class="topic-list">
+          <li>🌓 自轉方向（南北極俯視逆／順時針）與極圈永晝永夜</li>
+          <li>🌌 北方星跡曝光模擬器（160分＝40°）＆ 北極星仰角＝緯度</li>
+          <li>⏱️ 恆星日（23h56m）vs 太陽日（24h）每日提早 4 分推導</li>
+          <li>🔄 地球公轉、黃道面與「一年太陽直射次數」色帶圖</li>
+          <li>☀️ 3D 天球太陽軌跡（6大緯度）＆ 即時立竿／樹影模擬</li>
+        </ul>
+        <div class="enter-btn">進入 7-2 3D 互動教室 →</div>
+      </a>
+
+      <!-- 7-3 -->
+      <a class="unit-card" href="7-3_日地月相對運動_3D互動教學.html" style="--card-accent:#fbbf24;">
+        <div class="card-top">
+          <div class="unit-icon">🌕</div>
+          <span class="page-tag">講義 p.31 – 34</span>
+        </div>
+        <h2>7-3 日地月相對運動</h2>
+        <p class="unit-desc">太空 3D 視角同步聯動地面望遠鏡畫面，完整涵蓋月相、日月食、潮汐與全章成因總整理。</p>
+        <ul class="topic-list">
+          <li>🌗 月相盈虧（南北半球視角切換）＆ 同步自轉紅箭頭實驗</li>
+          <li>🌑 日食 3D 本影／偽本影／半影光錐 ＆ 白道面 5° 傾角</li>
+          <li>🩸 月食 A–E 五位置模擬 ＆ 地球大氣紅光折射血月原理</li>
+          <li>🌊 潮汐雙側隆起、大潮／小潮、海邊活動與每日遲 50 分</li>
+          <li>🧭 第七章壓軸「十大天文現象成因」3D 聯動總整理</li>
+        </ul>
+        <div class="enter-btn">進入 7-3 3D 互動教室 →</div>
+      </a>
+    </section>
+
+    <footer class="guide-bar">
+      <div class="guide-items">
+        <strong>✏️ 課堂工具列提示：</strong>
+        <span>進入任一單元後，點擊右下角 <strong>✏️ 小圓鈕</strong> 可展開白板畫筆、螢光筆、文字、步驟編號、聚光鏡，並直接點 <strong>🏠 首頁 / ⬅️ 上一頁 / ➡️ 下一頁</strong> 跨頁切換！</span>
+      </div>
+      <div class="guide-items">
+        <span><span class="kbd">L</span>動畫標籤</span>
+        <span><span class="kbd">C</span>說明卡片</span>
+        <span><span class="kbd">A</span>自動彈卡</span>
+        <span><span class="kbd">F</span>純享全螢幕</span>
+        <span><span class="kbd">空白鍵</span>暫停</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // 100% 離線動態深空背景（閃爍星辰＋偶發流星）
+    (function () {
+      const c = document.getElementById('star-bg');
+      const ctx = c.getContext('2d');
+      let w, h, stars = [], meteors = [];
+
+      function init() {
+        w = c.width = window.innerWidth;
+        h = c.height = window.innerHeight;
+        stars = Array.from({ length: 160 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 0.6 + Math.random() * 1.6,
+          a: Math.random() * Math.PI * 2,
+          s: 0.015 + Math.random() * 0.03
+        }));
+      }
+
+      window.addEventListener('resize', init);
+      init();
+
+      function tick() {
+        ctx.fillStyle = '#040711';
+        ctx.fillRect(0, 0, w, h);
+
+        // 柔和星雲光暈
+        const g1 = ctx.createRadialGradient(w * 0.2, h * 0.25, 10, w * 0.2, h * 0.25, w * 0.45);
+        g1.addColorStop(0, 'rgba(30, 58, 138, 0.24)');
+        g1.addColorStop(1, 'rgba(4, 7, 17, 0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, w, h);
+
+        const g2 = ctx.createRadialGradient(w * 0.82, h * 0.72, 10, w * 0.82, h * 0.72, w * 0.4);
+        g2.addColorStop(0, 'rgba(109, 40, 217, 0.16)');
+        g2.addColorStop(1, 'rgba(4, 7, 17, 0)');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, w, h);
+
+        for (const st of stars) {
+          st.a += st.s;
+          const alpha = 0.35 + 0.6 * Math.abs(Math.sin(st.a));
+          ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (Math.random() < 0.012 && meteors.length < 2) {
+          meteors.push({ x: Math.random() * w * 0.8, y: Math.random() * h * 0.35, vx: 9, vy: 5.5, life: 1 });
+        }
+
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          ctx.strokeStyle = `rgba(186, 230, 253, ${m.life})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x - m.vx * 5, m.y - m.vy * 5);
+          ctx.stroke();
+          m.x += m.vx;
+          m.y += m.vy;
+          m.life -= 0.03;
+          if (m.life <= 0) meteors.splice(i, 1);
+        }
+
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+  </script>
+</body>
+</html>
